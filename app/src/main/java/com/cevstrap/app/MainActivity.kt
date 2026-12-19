@@ -20,11 +20,11 @@ import android.widget.TextView
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val bg = 0xFF090611.toInt()
-    private val surface = 0xFF171020.toInt()
-    private val surfaceAlt = 0xFF241332.toInt()
+    private val bg = 0xFF090510.toInt()
+    private val surface = 0xFF160D20.toInt()
+    private val surfaceAlt = 0xFF251437.toInt()
     private val textMain = 0xFFF3F6FC.toInt()
-    private val textMuted = 0xFFB7A7C9.toInt()
+    private val textMuted = 0xFFBDAACB.toInt()
     private val accent = 0xFFD9B0FF.toInt()
     private val green = 0xFF79D6B0.toInt()
     private lateinit var body: LinearLayout
@@ -44,15 +44,15 @@ class MainActivity : Activity() {
         val scroll = ScrollView(this).apply { isFillViewport = true }
         body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(24))
+            setPadding(dp(20), dp(18), dp(20), dp(30))
         }
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(10), dp(8), dp(10))
-            setBackgroundColor(0xFF111A2A.toInt())
+            setPadding(dp(10), dp(9), dp(10), dp(9))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF21122F.toInt(), 0xFF100A18.toInt())).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), 0xFF55376A.toInt()) }
         }
         root.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(root)
@@ -299,8 +299,8 @@ class MainActivity : Activity() {
             setPadding(dp(14), dp(14), dp(14), dp(14))
             background = rounded(surface, 18)
         }
-        box.addView(label(title, 9f, textMuted, true))
-        box.addView(label(value, 21f, textMain, true).apply { setPadding(0, dp(8), 0, dp(3)) })
+        box.addView(label(title, 9f, textMuted, true).apply { letterSpacing = .09f })
+        box.addView(label(value, 19f, textMain, true).apply { letterSpacing = -.02f; setPadding(0, dp(10), 0, dp(4)) })
         box.addView(label(detail, 10f, textMuted, false))
         return box.apply {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
@@ -316,7 +316,7 @@ class MainActivity : Activity() {
             addView(label(title, 14f, textMain, true), LinearLayout.LayoutParams(0, -2, 1f))
             addView(pill(status, statusColor))
         })
-        box.addView(label(description, 11f, textMuted, false).apply { setPadding(0, dp(9), 0, 0) })
+        box.addView(label(description, 11.5f, textMuted, false).apply { setLineSpacing(dp(2).toFloat(), 1f); setPadding(0, dp(10), 0, 0) })
         body.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
     }
 
@@ -347,7 +347,7 @@ class MainActivity : Activity() {
 
     private fun pill(value: String, color: Int): TextView = label(value, 9f, color, true).apply {
         setPadding(dp(9), dp(6), dp(9), dp(6))
-        background = rounded(0x443D1D55, 30)
+        background = rounded(0xFF2A1938.toInt(), 30)
     }
 
     private fun label(value: String, size: Float, color: Int, bold: Boolean): TextView =
@@ -355,8 +355,8 @@ class MainActivity : Activity() {
             text = value
             textSize = size
             setTextColor(color)
-            if (bold) typeface = Typeface.DEFAULT_BOLD
-            includeFontPadding = true
+            typeface = if (bold) Typeface.create("sans-serif", Typeface.BOLD) else Typeface.create("sans-serif", Typeface.NORMAL)
+            includeFontPadding = false
         }
 
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -367,10 +367,16 @@ class MainActivity : Activity() {
     private fun spaceWidth(width: Int) = View(this).apply {
         layoutParams = LinearLayout.LayoutParams(dp(width), 1)
     }
-    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color)
+    private fun rounded(color: Int, radius: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(color, blendTowardBlack(color))).apply {
         cornerRadius = dp(radius).toFloat()
-        if (color != accent) setStroke(dp(1), 0x443D2B55)
+        setStroke(dp(1), 0x995C3A75.toInt())
+    }
+
+    private fun blendTowardBlack(color: Int): Int {
+        val r = ((color shr 16) and 0xFF) * 0.72f
+        val g = ((color shr 8) and 0xFF) * 0.72f
+        val b = (color and 0xFF) * 0.72f
+        return (0xFF shl 24) or (r.toInt() shl 16) or (g.toInt() shl 8) or b.toInt()
     }
 
     private fun getRefreshRate(): String = try {
