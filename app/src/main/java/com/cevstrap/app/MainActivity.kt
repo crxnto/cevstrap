@@ -3,6 +3,10 @@ package com.cevstrap.app
 import android.app.Activity
 import android.app.ActivityManager
 import android.graphics.Typeface
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
@@ -16,12 +20,12 @@ import android.widget.TextView
 import java.util.Locale
 
 class MainActivity : Activity() {
-    private val bg = 0xFF0B1020.toInt()
-    private val surface = 0xFF151E30.toInt()
-    private val surfaceAlt = 0xFF1B2940.toInt()
+    private val bg = 0xFF090611.toInt()
+    private val surface = 0xFF171020.toInt()
+    private val surfaceAlt = 0xFF241332.toInt()
     private val textMain = 0xFFF3F6FC.toInt()
-    private val textMuted = 0xFF9BAAC1.toInt()
-    private val accent = 0xFF8AA8FF.toInt()
+    private val textMuted = 0xFFB7A7C9.toInt()
+    private val accent = 0xFFD9B0FF.toInt()
     private val green = 0xFF79D6B0.toInt()
     private lateinit var body: LinearLayout
     private lateinit var nav: LinearLayout
@@ -108,6 +112,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(13), 0, 0)
         })
         body.addView(hero)
+        body.addView(glowButton("OPEN DEVICE DETAILS") { showPage("Device") }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(14) })
         sectionTitle("AT A GLANCE", "Current device readings")
         val ram = getRamInfo()
         val storage = getStorageInfo()
@@ -178,27 +183,106 @@ class MainActivity : Activity() {
 
     private fun buildNavigation() {
         nav.removeAllViews()
-        listOf("Home", "Device", "Graphics", "Settings").forEach { item ->
+        listOf("Home", "Device", "Graphics", "Settings").forEachIndexed { index, item ->
             val active = item == selectedPage
-            val symbol = when (item) {
-                "Home" -> "⌂"
-                "Device" -> "▣"
-                "Graphics" -> "◈"
-                else -> "⚙"
-            }
-            val tab = TextView(this).apply {
-                text = "$symbol\n$item"
+            val tab = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                textSize = 10f
-                setLineSpacing(dp(2).toFloat(), 1f)
-                setTextColor(if (active) accent else textMuted)
-                typeface = Typeface.DEFAULT_BOLD
+                setPadding(dp(4), dp(7), dp(4), dp(5))
+                background = if (active) rounded(0x443D1D55, 14).apply { setStroke(dp(1), 0x99D9B0FF.toInt()) } else rounded(0x00171020, 14)
                 isClickable = true
                 isFocusable = true
-                setPadding(dp(2), dp(2), dp(2), dp(2))
+                contentDescription = item
                 setOnClickListener { showPage(item) }
             }
-            nav.addView(tab, LinearLayout.LayoutParams(0, -1, 1f))
+            tab.addView(NavIconView(index, active), LinearLayout.LayoutParams(dp(23), dp(23)))
+            tab.addView(label(item, 10f, if (active) accent else textMuted, active).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(3), 0, 0)
+            })
+            nav.addView(tab, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                leftMargin = dp(3); rightMargin = dp(3)
+            })
+        }
+    }
+
+    private fun glowButton(title: String, action: () -> Unit): View =
+        GlowButton(title).apply { setOnClickListener { action() } }
+
+    private inner class GlowButton(title: String) : TextView(this@MainActivity) {
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF643D88.toInt() }
+        private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFD9B0FF.toInt()
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+        }
+        private val bounds = RectF()
+        init {
+            text = title
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(0xFFE7CEFF.toInt())
+            gravity = Gravity.CENTER
+            letterSpacing = .06f
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+        }
+        override fun onDraw(canvas: Canvas) {
+            bounds.set(dp(3).toFloat(), dp(5).toFloat(), width - dp(3).toFloat(), height - dp(5).toFloat())
+            fill.setShadowLayer(dp(17).toFloat(), 0f, 0f, 0xCCBF7BFF.toInt())
+            canvas.drawRoundRect(bounds, dp(14).toFloat(), dp(14).toFloat(), fill)
+            fill.clearShadowLayer()
+            border.setShadowLayer(dp(8).toFloat(), 0f, 0f, 0xFFD9B0FF.toInt())
+            canvas.drawRoundRect(bounds, dp(14).toFloat(), dp(14).toFloat(), border)
+            border.clearShadowLayer()
+            super.onDraw(canvas)
+        }
+    }
+
+    private inner class NavIconView(private val kind: Int, private val active: Boolean) : View(this@MainActivity) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1.8).toFloat()
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            color = if (active) accent else textMuted
+        }
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.save()
+            canvas.scale(width / 24f, height / 24f)
+            when (kind) {
+                0 -> {
+                    val p = Path().apply {
+                        moveTo(3f,11f); lineTo(12f,4f); lineTo(21f,11f)
+                        moveTo(5.5f,10f); lineTo(5.5f,20f); lineTo(18.5f,20f); lineTo(18.5f,10f)
+                        moveTo(9.5f,20f); lineTo(9.5f,14f); lineTo(14.5f,14f); lineTo(14.5f,20f)
+                    }
+                    canvas.drawPath(p, paint)
+                }
+                1 -> {
+                    canvas.drawRoundRect(RectF(4f,4f,20f,20f),3f,3f,paint)
+                    canvas.drawRoundRect(RectF(8f,8f,16f,16f),1.5f,1.5f,paint)
+                    for (i in 0..2) {
+                        val p=7f+i*5f
+                        canvas.drawLine(p,2f,p,4f,paint); canvas.drawLine(p,20f,p,22f,paint)
+                        canvas.drawLine(2f,p,4f,p,paint); canvas.drawLine(20f,p,22f,p,paint)
+                    }
+                }
+                2 -> for (y in listOf(7f,12f,17f)) {
+                    canvas.drawLine(4f,y,20f,y,paint)
+                    canvas.drawCircle(if(y==7f) 9f else if(y==12f) 15f else 11f,y,2f,paint)
+                }
+                else -> {
+                    canvas.drawCircle(12f,12f,4f,paint)
+                    for(i in 0 until 8) {
+                        val a=Math.toRadians(i*45.0)
+                        canvas.drawLine(12f+(6.5*kotlin.math.cos(a)).toFloat(),12f+(6.5*kotlin.math.sin(a)).toFloat(),
+                            12f+(9.5*kotlin.math.cos(a)).toFloat(),12f+(9.5*kotlin.math.sin(a)).toFloat(),paint)
+                    }
+                }
+            }
+            canvas.restore()
         }
     }
 
@@ -263,7 +347,7 @@ class MainActivity : Activity() {
 
     private fun pill(value: String, color: Int): TextView = label(value, 9f, color, true).apply {
         setPadding(dp(9), dp(6), dp(9), dp(6))
-        background = rounded(0x228AA8FF, 30)
+        background = rounded(0x443D1D55, 30)
     }
 
     private fun label(value: String, size: Float, color: Int, bold: Boolean): TextView =
@@ -286,6 +370,7 @@ class MainActivity : Activity() {
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = dp(radius).toFloat()
+        if (color != accent) setStroke(dp(1), 0x443D2B55)
     }
 
     private fun getRefreshRate(): String = try {
