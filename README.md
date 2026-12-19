@@ -1,12 +1,14 @@
 # CEVSTRAP Android
 
-A lightweight, native Android companion utility for low-end devices.
+A lightweight, native Android companion utility for low-end devices. CEVSTRAP is community-focused, free, and designed without a root requirement.
 
-## Current milestone: 0.1.0
+## Current milestone: 0.2.0
 
 Implemented:
 - Native Kotlin Android app
 - Minimum Android 8.0 (API 26)
+- Redesigned dark dashboard and adaptive launcher icon
+- Bottom navigation: Home, Device, Graphics, Settings
 - Device manufacturer/model and Android API
 - Processor core count
 - Display refresh-rate reading
@@ -16,12 +18,12 @@ Implemented:
 - No third-party runtime dependencies
 
 Not implemented yet:
-- FPS monitoring
+- In-game FPS monitoring
 - Graphics profiles
 - Roblox configuration editing
 - Game integration
 
-These are intentionally not advertised as working in this preview.
+These are intentionally labeled as unavailable or in development. The app does not inject into Roblox, bypass anti-cheat, patch game memory, or claim unsupported performance gains.
 
 ## Build requirements
 
@@ -45,7 +47,7 @@ gradle assembleDebug
 
 ## Notes
 
-The refresh-rate value is the display's reported mode, not an FPS measurement.
-RAM availability changes while Android and apps are running.
+The refresh-rate value is the display's reported display mode, not an FPS measurement.
+RAM availability changes while Android and other apps are running.
 Storage figures refer to the app's internal storage volume.
-This starter project has not been built or device-tested in this environment.
+The GitHub Actions workflow builds the debug APK; installation and device behavior must still be verified on a physical Android device.
