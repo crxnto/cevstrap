@@ -242,7 +242,7 @@ class MainActivity : Activity() {
     private inner class NavIconView(private val kind: Int, private val active: Boolean) : View(this@MainActivity) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = dp(1.8).toFloat()
+            strokeWidth = dp(2).toFloat()
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
             color = if (active) accent else textMuted
